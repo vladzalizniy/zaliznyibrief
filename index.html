@@ -1,0 +1,643 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#ffffff;
+    --ink:#0a0a0a;
+    --line:#d9d9d6;
+    --line-strong:#0a0a0a;
+    --muted:#7a7a76;
+    --font-display:'Archivo', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --font-body:'Inter', sans-serif;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  #zw-root{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    min-height:100vh;
+    padding:32px 16px 80px;
+    display:flex;
+    justify-content:center;
+  }
+
+  .page{ width:100%; max-width:680px; }
+
+  .langbar{
+    display:flex;
+    justify-content:flex-end;
+    gap:14px;
+    margin-bottom:10px;
+    padding-right:2px;
+  }
+  .lang-btn{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.1em;
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:var(--muted);
+    padding:4px 2px;
+    border-bottom:1px solid transparent;
+  }
+  .lang-btn.active{ color:var(--ink); border-bottom:1px solid var(--ink); }
+  .lang-btn:hover{ color:var(--ink); }
+
+  .sheet{
+    width:100%;
+    position:relative;
+    border:1px solid var(--line-strong);
+    padding:28px 28px 40px;
+  }
+
+  .reg{ position:absolute; width:14px; height:14px; pointer-events:none; }
+  .reg::before, .reg::after{ content:''; position:absolute; background:var(--ink); }
+  .reg::before{ width:14px; height:1px; top:6.5px; left:0; }
+  .reg::after{ width:1px; height:14px; left:6.5px; top:0; }
+  .reg.tl{ top:-7px; left:-7px; }
+  .reg.tr{ top:-7px; right:-7px; }
+  .reg.bl{ bottom:-7px; left:-7px; }
+  .reg.br{ bottom:-7px; right:-7px; }
+
+  .wordmark{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    border-bottom:1px solid var(--line-strong);
+    padding-bottom:18px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .wordmark-name{
+    font-family:var(--font-display);
+    font-weight:900;
+    font-size:clamp(26px, 6vw, 34px);
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    line-height:1;
+  }
+  .wordmark-sub{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-top:4px;
+    display:block;
+  }
+  .wordmark-meta{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    text-align:right;
+  }
+
+  .titleblock{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    border:1px solid var(--line-strong);
+    margin-bottom:32px;
+  }
+  .tb-cell{
+    padding:10px 12px;
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .tb-cell:nth-child(2n){ border-right:none; }
+  .tb-cell:nth-last-child(-n+2){ border-bottom:none; }
+  .tb-label{
+    font-family:var(--font-mono);
+    font-size:9px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--muted);
+    display:block;
+    margin-bottom:6px;
+  }
+  .tb-cell input{
+    border:none;
+    outline:none;
+    font-family:var(--font-body);
+    font-size:14px;
+    width:100%;
+    background:transparent;
+    color:var(--ink);
+    padding:2px 0;
+    border-bottom:1px solid transparent;
+  }
+  .tb-cell input:focus{ border-bottom:1px solid var(--ink); }
+
+  .section{ margin-bottom:36px; }
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    border-bottom:1px solid var(--line-strong);
+    padding-bottom:8px;
+    margin-bottom:22px;
+  }
+  .section-num{ font-family:var(--font-mono); font-size:12px; letter-spacing:0.1em; }
+  .section-title{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:15px;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+  }
+
+  .field{ margin-bottom:22px; }
+  .field-label{ display:block; font-size:14px; font-weight:500; margin-bottom:4px; line-height:1.4; }
+  .field-hint{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    color:var(--muted);
+    display:block;
+    margin-bottom:8px;
+    letter-spacing:0.01em;
+  }
+  .field input[type=text], .field textarea{
+    width:100%;
+    border:none;
+    border-bottom:1px solid var(--line);
+    outline:none;
+    font-family:var(--font-body);
+    font-size:14.5px;
+    padding:6px 2px;
+    background:transparent;
+    color:var(--ink);
+    resize:vertical;
+    transition:border-color .15s ease;
+  }
+  .field textarea{ min-height:56px; line-height:1.5; }
+  .field input[type=text]:focus, .field textarea:focus{ border-bottom:1.5px solid var(--ink); }
+
+  .radio-row{ display:flex; gap:20px; flex-wrap:wrap; margin-top:2px; }
+  .radio-opt{
+    display:flex; align-items:center; gap:7px; font-size:13.5px; cursor:pointer;
+    font-family:var(--font-mono); letter-spacing:0.02em;
+  }
+  .radio-opt input{ accent-color:var(--ink); width:14px; height:14px; }
+
+  .conditional{ margin-top:12px; padding-left:14px; border-left:1px solid var(--line); display:none; }
+  .conditional.show{ display:block; }
+
+  .consent-row{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    padding:18px 0;
+    border-top:1px solid var(--line);
+    margin-top:8px;
+  }
+  .consent-row input{ margin-top:3px; width:15px; height:15px; accent-color:var(--ink); flex-shrink:0; }
+  .consent-row label{ font-size:12.5px; line-height:1.55; color:var(--muted); cursor:pointer; }
+
+  .submit-row{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    gap:16px;
+    margin-top:12px;
+    border-top:1px solid var(--line-strong);
+    padding-top:20px;
+    flex-wrap:wrap;
+  }
+  .submit-btn{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    background:var(--ink);
+    color:var(--bg);
+    border:1px solid var(--ink);
+    padding:13px 26px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease, opacity .15s ease;
+  }
+  .submit-btn:hover:not(:disabled){ background:var(--bg); color:var(--ink); }
+  .submit-btn:disabled{ opacity:0.35; cursor:not-allowed; }
+
+  .status-msg{ font-family:var(--font-mono); font-size:11px; color:var(--muted); letter-spacing:0.05em; }
+  .status-msg.err{ color:#a83232; }
+
+  .done-screen{ text-align:center; padding:60px 20px; }
+  .done-screen .wordmark-name{ display:block; margin-bottom:6px; }
+  .done-title{
+    font-family:var(--font-display); font-weight:800; font-size:18px;
+    text-transform:uppercase; letter-spacing:0.03em; margin:28px 0 10px;
+  }
+  .done-text{ font-size:14.5px; color:var(--muted); max-width:420px; margin:0 auto; line-height:1.6; }
+  .done-id{ font-family:var(--font-mono); font-size:10.5px; color:var(--muted); margin-top:24px; letter-spacing:0.05em; }
+
+  @media (max-width:480px){
+    .titleblock{ grid-template-columns:1fr; }
+    .tb-cell:nth-child(2n){ border-right:1px solid var(--line); }
+    .tb-cell:nth-last-child(-n+2){ border-bottom:1px solid var(--line); }
+    .tb-cell:last-child{ border-bottom:none; }
+    .sheet{ padding:22px 16px 32px; }
+  }
+</style>
+
+<div id="zw-root">
+  <div class="page">
+    <div class="langbar">
+      <button class="lang-btn" data-lang="ua">UA</button>
+      <button class="lang-btn" data-lang="ru">RU</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+
+    <div class="sheet" id="zw-sheet">
+      <div class="reg tl"></div>
+      <div class="reg tr"></div>
+      <div class="reg bl"></div>
+      <div class="reg br"></div>
+
+      <div id="zw-form-wrap">
+        <div class="wordmark">
+          <div>
+            <div class="wordmark-name">Zaliznyi</div>
+            <span class="wordmark-sub">architects</span>
+          </div>
+          <div class="wordmark-meta"><span data-i18n="meta1">Design Brief</span><br><span data-i18n="meta2">Sheet 01 / 01</span></div>
+        </div>
+
+        <div class="titleblock">
+          <div class="tb-cell">
+            <span class="tb-label" data-i18n="tb_client">Client</span>
+            <input type="text" id="tb-name" data-i18n-ph="tb_client_ph" required>
+          </div>
+          <div class="tb-cell">
+            <span class="tb-label" data-i18n="tb_object">Property</span>
+            <input type="text" id="tb-object" data-i18n-ph="tb_object_ph">
+          </div>
+          <div class="tb-cell">
+            <span class="tb-label" data-i18n="tb_contact">Contact</span>
+            <input type="text" id="tb-contact" data-i18n-ph="tb_contact_ph">
+          </div>
+          <div class="tb-cell">
+            <span class="tb-label" data-i18n="tb_date">Date</span>
+            <input type="text" id="tb-date" readonly>
+          </div>
+        </div>
+
+        <form id="zw-form">
+          <div class="section">
+            <div class="section-head">
+              <span class="section-num">01</span>
+              <span class="section-title" data-i18n="s1_title">About the family</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_family_count">How many people are in the family?</label>
+              <input type="text" data-q="family_count">
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_children">Children's age and gender, if any</label>
+              <textarea data-q="children"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_pets">Do you have pets? Which ones? What do they need?</label>
+              <textarea data-q="pets"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_hobbies">Your hobbies and interests</label>
+              <textarea data-q="hobbies"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_guests">How often do you host guests?</label>
+              <div class="radio-row">
+                <label class="radio-opt"><input type="radio" name="guests" value="rare"><span data-i18n="opt_guests_rare">Rarely</span></label>
+                <label class="radio-opt"><input type="radio" name="guests" value="small"><span data-i18n="opt_guests_small">Small close circle</span></label>
+                <label class="radio-opt"><input type="radio" name="guests" value="large"><span data-i18n="opt_guests_large">Large groups</span></label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_wfh">Does anyone work from home permanently?</label>
+              <div class="radio-row">
+                <label class="radio-opt"><input type="radio" name="wfh" value="no" id="wfh-no"><span data-i18n="opt_no">No</span></label>
+                <label class="radio-opt"><input type="radio" name="wfh" value="yes" id="wfh-yes"><span data-i18n="opt_yes">Yes</span></label>
+              </div>
+              <div class="conditional" id="wfh-detail">
+                <label class="field-label" data-i18n="q_wfh_detail">Is the home office a retreat or a full working space?</label>
+                <textarea data-q="wfh_detail"></textarea>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_staff">Do you have household staff (housekeeper, nanny)?</label>
+              <span class="field-hint" data-i18n="h_staff">note whether they need separate areas or a bathroom</span>
+              <textarea data-q="staff"></textarea>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <span class="section-num">02</span>
+              <span class="section-title" data-i18n="s2_title">Appliances &amp; preferences</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_appliances">Appliances — already bought (which models) or shall we choose together?</label>
+              <textarea data-q="appliances"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_smart_home">Smart home — needed, and to what extent?</label>
+              <textarea data-q="smart_home"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_requirements">Non-negotiable design requirements</label>
+              <textarea data-q="requirements"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_brands">Favorite brands, if any</label>
+              <textarea data-q="brands"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_already_bought">Has anything already been bought for the home?</label>
+              <span class="field-hint" data-i18n="h_already_bought">and whether it should be built into the new interior</span>
+              <textarea data-q="already_bought"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_references">Any references (Pinterest, photos) you like?</label>
+              <textarea data-q="references" data-i18n-ph="q_references_ph"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_dislikes">Anything you strongly dislike?</label>
+              <span class="field-hint" data-i18n="h_dislikes">materials, colors, styles</span>
+              <textarea data-q="dislikes"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_feeling">What feeling should the home give when you walk in?</label>
+              <span class="field-hint" data-i18n="h_feeling">calm, energy, status, coziness — in your own words</span>
+              <textarea data-q="feeling"></textarea>
+            </div>
+          </div>
+
+          <div class="consent-row">
+            <input type="checkbox" id="zw-consent">
+            <label for="zw-consent" data-i18n="consent_text">I consent to the processing of my personal data provided in this form, for the purpose of preparing the design project. Data is not shared with third parties.</label>
+          </div>
+
+          <div class="submit-row">
+            <span class="status-msg" id="zw-status"></span>
+            <button type="submit" class="submit-btn" id="zw-submit" data-i18n="submit_btn" disabled>Submit brief</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="done-screen" id="zw-done" style="display:none;">
+        <span class="wordmark-name">Zaliznyi</span>
+        <span class="wordmark-sub">architects</span>
+        <div class="done-title" data-i18n="done_title">Brief received</div>
+        <p class="done-text" data-i18n="done_text">Thank you for filling this out in such detail — this way we won't miss anything at the design stage. We'll be in touch soon.</p>
+        <div class="done-id" id="zw-done-id"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var I18N = {
+    ua:{
+      meta1:'Бриф проєкту', meta2:'Лист 01 / 01',
+      tb_client:'Замовник', tb_client_ph:"Ім'я та прізвище",
+      tb_object:"Об'єкт", tb_object_ph:"Адреса / назва проєкту",
+      tb_contact:'Контакт', tb_contact_ph:'Телефон або e-mail',
+      tb_date:'Дата',
+      s1_title:"Про сім'ю", s2_title:'Техніка та вподобання',
+      q_family_count:"Скільки людей у сім'ї?",
+      q_children:'Вік і стать дітей, якщо є',
+      q_pets:'Чи є домашні тварини? Які? Що для них потрібно?',
+      q_hobbies:'Ваші захоплення, хобі',
+      q_guests:'Як часто приймаєте гостей?',
+      opt_guests_rare:'Рідко', opt_guests_small:'Вузьким колом', opt_guests_large:'Великими компаніями',
+      q_wfh:'Хтось працює з дому на постійній основі?',
+      opt_no:'Ні', opt_yes:'Так',
+      q_wfh_detail:"Кабінет — місце усамітнення чи повноцінна робоча зона?",
+      q_staff:'Чи є домашній персонал (помічниця по господарству, няня)?',
+      h_staff:'уточніть, чи потрібні для них окремі зони або санвузол',
+      q_appliances:'Техніка — вже куплена (які моделі) чи підбираємо разом?',
+      q_smart_home:'Розумний дім — чи потрібен, у якому обсязі?',
+      q_requirements:"Обов'язкові умови в дизайні",
+      q_brands:'Улюблені бренди, якщо є',
+      q_already_bought:'Чи куплено вже щось у дім?',
+      h_already_bought:"і чи плануєте це вбудувати в новий інтер'єр",
+      q_references:'Чи є референси (Pinterest, фото), які подобаються?',
+      q_references_ph:'Посилання або опис',
+      q_dislikes:'Чи є те, що категорично не подобається?',
+      h_dislikes:'матеріали, кольори, стилі',
+      q_feeling:'Яке відчуття має давати дім, коли заходиш?',
+      h_feeling:'спокій, енергія, статус, затишок — своїми словами',
+      consent_text:"Я даю згоду на обробку моїх персональних даних (ім'я, контактні дані, інформація про сім'ю та побут), наданих у цій формі, з метою підготовки дизайн-проєкту. Дані не передаються третім особам.",
+      submit_btn:'Надіслати бриф',
+      done_title:'Бриф отримано',
+      done_text:"Дякуємо, що заповнили це так детально — так ми точно нічого не пропустимо на етапі проєктування. Ми зв'яжемося з вами найближчим часом.",
+      err_name:"Вкажіть ім'я замовника",
+      err_consent:'Потрібна згода на обробку даних',
+      sending:'Надсилання…',
+      err_send:'Не вдалося надіслати. Спробуйте ще раз.'
+    },
+    ru:{
+      meta1:'Бриф проекта', meta2:'Лист 01 / 01',
+      tb_client:'Заказчик', tb_client_ph:'Имя и фамилия',
+      tb_object:'Объект', tb_object_ph:'Адрес / название проекта',
+      tb_contact:'Контакт', tb_contact_ph:'Телефон или e-mail',
+      tb_date:'Дата',
+      s1_title:'О семье', s2_title:'Техника и предпочтения',
+      q_family_count:'Сколько человек в семье?',
+      q_children:'Возраст и пол детей, если есть',
+      q_pets:'Есть ли домашние животные? Какие? Что для них требуется?',
+      q_hobbies:'Ваши увлечения, хобби',
+      q_guests:'Как часто принимаете гостей?',
+      opt_guests_rare:'Редко', opt_guests_small:'Узким кругом', opt_guests_large:'Большими компаниями',
+      q_wfh:'Кто-то работает из дома на постоянной основе?',
+      opt_no:'Нет', opt_yes:'Да',
+      q_wfh_detail:'Кабинет — место уединения или полноценная рабочая зона?',
+      q_staff:'Есть ли домашний персонал (помощница по хозяйству, няня)?',
+      h_staff:'уточните, нужны ли для них отдельные зоны или санузел',
+      q_appliances:'Техника — уже куплена (какие модели) или подбираем вместе?',
+      q_smart_home:'Умный дом — нужен ли, в каком объёме?',
+      q_requirements:'Обязательные условия в дизайне',
+      q_brands:'Любимые бренды, если есть',
+      q_already_bought:'Куплено ли уже что-то в дом?',
+      h_already_bought:'и планируется ли это встроить в новый интерьер',
+      q_references:'Есть ли референсы (Pinterest, фото), которые нравятся?',
+      q_references_ph:'Ссылки или описание',
+      q_dislikes:'Есть ли то, что категорически не нравится?',
+      h_dislikes:'материалы, цвета, стили',
+      q_feeling:'Какое ощущение должен давать дом, когда заходишь?',
+      h_feeling:'спокойствие, энергия, статус, уют — своими словами',
+      consent_text:'Я даю согласие на обработку моих персональных данных (имя, контактные данные, информация о семье и быте), предоставленных в этой форме, с целью подготовки дизайн-проекта. Данные не передаются третьим лицам.',
+      submit_btn:'Отправить бриф',
+      done_title:'Бриф получен',
+      done_text:'Спасибо, что не поленились заполнить это подробно — так мы точно ничего не упустим на этапе проектирования. Мы свяжемся с вами в ближайшее время.',
+      err_name:'Укажите имя заказчика',
+      err_consent:'Нужно согласие на обработку данных',
+      sending:'Отправка…',
+      err_send:'Не удалось отправить. Попробуйте ещё раз.'
+    },
+    en:{
+      meta1:'Design Brief', meta2:'Sheet 01 / 01',
+      tb_client:'Client', tb_client_ph:'Full name',
+      tb_object:'Property', tb_object_ph:'Address / project name',
+      tb_contact:'Contact', tb_contact_ph:'Phone or email',
+      tb_date:'Date',
+      s1_title:'About the family', s2_title:'Appliances & preferences',
+      q_family_count:'How many people are in the family?',
+      q_children:"Children's age and gender, if any",
+      q_pets:'Do you have pets? Which ones? What do they need?',
+      q_hobbies:'Your hobbies and interests',
+      q_guests:'How often do you host guests?',
+      opt_guests_rare:'Rarely', opt_guests_small:'Small close circle', opt_guests_large:'Large groups',
+      q_wfh:'Does anyone work from home permanently?',
+      opt_no:'No', opt_yes:'Yes',
+      q_wfh_detail:'Is the home office a quiet retreat or a full working space?',
+      q_staff:'Do you have household staff (housekeeper, nanny)?',
+      h_staff:'note whether they need separate areas or a bathroom',
+      q_appliances:'Appliances — already bought (which models) or shall we choose together?',
+      q_smart_home:'Smart home — needed, and to what extent?',
+      q_requirements:'Non-negotiable design requirements',
+      q_brands:'Favorite brands, if any',
+      q_already_bought:'Has anything already been bought for the home?',
+      h_already_bought:'and whether it should be built into the new interior',
+      q_references:'Any references (Pinterest, photos) you like?',
+      q_references_ph:'Links or description',
+      q_dislikes:'Anything you strongly dislike?',
+      h_dislikes:'materials, colors, styles',
+      q_feeling:'What feeling should the home give when you walk in?',
+      h_feeling:'calm, energy, status, coziness — in your own words',
+      consent_text:'I consent to the processing of my personal data (name, contact details, information about family and household) provided in this form, for the purpose of preparing the design project. Data is not shared with third parties.',
+      submit_btn:'Submit brief',
+      done_title:'Brief received',
+      done_text:"Thank you for filling this out in such detail — this way we won't miss anything at the design stage. We'll be in touch soon.",
+      err_name:"Please enter the client's name",
+      err_consent:'Consent to data processing is required',
+      sending:'Sending…',
+      err_send:"Couldn't submit. Please try again."
+    }
+  };
+
+  var currentLang = 'ua';
+
+  function applyLang(lang){
+    currentLang = lang;
+    var dict = I18N[lang];
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var key = el.getAttribute('data-i18n');
+      if(dict[key] != null) el.textContent = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
+      var key = el.getAttribute('data-i18n-ph');
+      if(dict[key] != null) el.setAttribute('placeholder', dict[key]);
+    });
+    document.querySelectorAll('.lang-btn').forEach(function(btn){
+      btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+    });
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ applyLang(btn.getAttribute('data-lang')); });
+  });
+  applyLang('ua');
+
+  var dateEl = document.getElementById('tb-date');
+  dateEl.value = new Date().toLocaleDateString('en-CA');
+
+  var wfhYes = document.getElementById('wfh-yes');
+  var wfhNo = document.getElementById('wfh-no');
+  var wfhDetail = document.getElementById('wfh-detail');
+  wfhYes.addEventListener('change', function(){ wfhDetail.classList.add('show'); });
+  wfhNo.addEventListener('change', function(){ wfhDetail.classList.remove('show'); });
+
+  var consentBox = document.getElementById('zw-consent');
+  var submitBtn = document.getElementById('zw-submit');
+  consentBox.addEventListener('change', function(){ submitBtn.disabled = !consentBox.checked; });
+
+  var form = document.getElementById('zw-form');
+  var statusEl = document.getElementById('zw-status');
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    var dict = I18N[currentLang];
+
+    var name = document.getElementById('tb-name').value.trim();
+    if(!name){
+      statusEl.textContent = dict.err_name;
+      statusEl.classList.add('err');
+      document.getElementById('tb-name').focus();
+      return;
+    }
+    if(!consentBox.checked){
+      statusEl.textContent = dict.err_consent;
+      statusEl.classList.add('err');
+      return;
+    }
+    statusEl.classList.remove('err');
+
+    var payload = {
+      submitted_at: new Date().toISOString(),
+      language: currentLang,
+      client_name: name,
+      object: document.getElementById('tb-object').value.trim(),
+      contact: document.getElementById('tb-contact').value.trim(),
+      guests: (document.querySelector('input[name=guests]:checked') || {}).value || '',
+      wfh: (document.querySelector('input[name=wfh]:checked') || {}).value || '',
+      consent: true
+    };
+
+    document.querySelectorAll('[data-q]').forEach(function(el){
+      payload[el.getAttribute('data-q')] = el.value.trim();
+    });
+
+    var REG_KEY = '_reg_8f2a1c9e4b';
+    var id = 'zw_' + Date.now() + '_' + Math.random().toString(36).slice(2,10);
+
+    submitBtn.disabled = true;
+    statusEl.textContent = dict.sending;
+
+    try{
+      var result = await window.storage.set(id, JSON.stringify(payload), true);
+      if(!result){ throw new Error('empty result'); }
+
+      var ids = [];
+      try{
+        var regRes = await window.storage.get(REG_KEY, true);
+        if(regRes && regRes.value){ ids = JSON.parse(regRes.value); }
+      }catch(e){ ids = []; }
+      ids.push(id);
+      await window.storage.set(REG_KEY, JSON.stringify(ids), true);
+
+      document.getElementById('zw-form-wrap').style.display = 'none';
+      document.getElementById('zw-done').style.display = 'block';
+      document.getElementById('zw-done-id').textContent = id;
+    }catch(err){
+      statusEl.textContent = dict.err_send;
+      statusEl.classList.add('err');
+      submitBtn.disabled = !consentBox.checked;
+      console.error('storage error', err);
+    }
+  });
+})();
+</script>
