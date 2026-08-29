@@ -611,32 +611,27 @@
       payload[el.getAttribute('data-q')] = el.value.trim();
     });
 
-    var REG_KEY = '_reg_8f2a1c9e4b';
-    var id = 'zw_' + Date.now() + '_' + Math.random().toString(36).slice(2,10);
+    var SHEET_URL = 'https://script.google.com/macros/s/AKfycbyC4WveUs0w-xh5FzYPfkOjyI78rEkJnj0jRa6uRECUwLe-Un_8wR5F1-Z81rESSDJ_Tw/exec';
 
     submitBtn.disabled = true;
     statusEl.textContent = dict.sending;
 
     try{
-      var result = await window.storage.set(id, JSON.stringify(payload), true);
-      if(!result){ throw new Error('empty result'); }
-
-      var ids = [];
-      try{
-        var regRes = await window.storage.get(REG_KEY, true);
-        if(regRes && regRes.value){ ids = JSON.parse(regRes.value); }
-      }catch(e){ ids = []; }
-      ids.push(id);
-      await window.storage.set(REG_KEY, JSON.stringify(ids), true);
+      // Sent as text/plain to avoid a CORS preflight, which Apps Script web apps don't handle.
+      await fetch(SHEET_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
 
       document.getElementById('zw-form-wrap').style.display = 'none';
       document.getElementById('zw-done').style.display = 'block';
-      document.getElementById('zw-done-id').textContent = id;
     }catch(err){
       statusEl.textContent = dict.err_send;
       statusEl.classList.add('err');
       submitBtn.disabled = !consentBox.checked;
-      console.error('storage error', err);
+      console.error('submit error', err);
     }
   });
 })();
