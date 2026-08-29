@@ -34,8 +34,7 @@
     gap:14px;
     margin-bottom:10px;
     padding-right:2px;
-  }
-  .lang-btn{
+  }  .lang-btn{
     font-family:var(--font-mono);
     font-size:11px;
     letter-spacing:0.1em;
@@ -48,6 +47,83 @@
   }
   .lang-btn.active{ color:var(--ink); border-bottom:1px solid var(--ink); }
   .lang-btn:hover{ color:var(--ink); }
+
+  /* language select modal */
+  .lm-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(10,10,10,0.6);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .lm-card{
+    background:var(--bg);
+    border:1px solid var(--ink);
+    max-width:340px;
+    width:100%;
+    padding:32px 28px;
+    text-align:center;
+  }
+  .lm-word{
+    font-family:var(--font-display);
+    font-weight:900;
+    font-size:22px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    line-height:1;
+  }
+  .lm-sub{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--muted);
+    display:block;
+    margin-top:4px;
+    margin-bottom:24px;
+  }
+  .lm-prompt{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:var(--muted);
+    margin-bottom:16px;
+  }
+  .lm-options{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:24px;
+  }
+  .lm-opt{
+    font-family:var(--font-mono);
+    font-size:13px;
+    letter-spacing:0.1em;
+    background:none;
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:10px 18px;
+    cursor:pointer;
+    flex:1;
+  }
+  .lm-opt.selected{ border-color:var(--ink); background:var(--ink); color:var(--bg); }
+  .lm-ok{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    background:var(--ink);
+    color:var(--bg);
+    border:1px solid var(--ink);
+    padding:12px 26px;
+    cursor:pointer;
+    width:100%;
+    transition:opacity .15s ease;
+  }
+  .lm-ok:disabled{ opacity:0.35; cursor:not-allowed; }
 
   .sheet{
     width:100%;
@@ -190,17 +266,6 @@
   .conditional{ margin-top:12px; padding-left:14px; border-left:1px solid var(--line); display:none; }
   .conditional.show{ display:block; }
 
-  .consent-row{
-    display:flex;
-    gap:12px;
-    align-items:flex-start;
-    padding:18px 0;
-    border-top:1px solid var(--line);
-    margin-top:8px;
-  }
-  .consent-row input{ margin-top:3px; width:15px; height:15px; accent-color:var(--ink); flex-shrink:0; }
-  .consent-row label{ font-size:12.5px; line-height:1.55; color:var(--muted); cursor:pointer; }
-
   .submit-row{
     display:flex;
     justify-content:flex-end;
@@ -248,6 +313,19 @@
 </style>
 
 <div id="zw-root">
+  <div class="lm-overlay" id="zw-lang-modal">
+    <div class="lm-card">
+      <div class="lm-word">Zaliznyi</div>
+      <span class="lm-sub">architects</span>
+      <div class="lm-prompt">Оберіть мову &nbsp;/&nbsp; Выберите язык &nbsp;/&nbsp; Choose language</div>
+      <div class="lm-options">
+        <button type="button" class="lm-opt" data-lang="ua">UA</button>
+        <button type="button" class="lm-opt" data-lang="ru">RU</button>
+        <button type="button" class="lm-opt" data-lang="en">EN</button>
+      </div>
+      <button type="button" class="lm-ok" id="zw-lang-ok" disabled>OK</button>
+    </div>
+  </div>
   <div class="page">
     <div class="langbar">
       <button class="lang-btn" data-lang="ua">UA</button>
@@ -319,9 +397,18 @@
             <div class="field">
               <label class="field-label" data-i18n="q_guests">How often do you host guests?</label>
               <div class="radio-row">
-                <label class="radio-opt"><input type="radio" name="guests" value="rare"><span data-i18n="opt_guests_rare">Rarely</span></label>
-                <label class="radio-opt"><input type="radio" name="guests" value="small"><span data-i18n="opt_guests_small">Small close circle</span></label>
-                <label class="radio-opt"><input type="radio" name="guests" value="large"><span data-i18n="opt_guests_large">Large groups</span></label>
+                <label class="radio-opt"><input type="radio" name="guests_frequency" value="rare"><span data-i18n="opt_guests_rare">Rarely</span></label>
+                <label class="radio-opt"><input type="radio" name="guests_frequency" value="often"><span data-i18n="opt_guests_often">Fairly often</span></label>
+                <label class="radio-opt"><input type="radio" name="guests_frequency" value="frequent"><span data-i18n="opt_guests_frequent">Often</span></label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" data-i18n="q_guests_size">And usually how many people?</label>
+              <div class="radio-row">
+                <label class="radio-opt"><input type="radio" name="guests_size" value="couple"><span data-i18n="opt_size_couple">Just one or two</span></label>
+                <label class="radio-opt"><input type="radio" name="guests_size" value="small"><span data-i18n="opt_size_small">A small group</span></label>
+                <label class="radio-opt"><input type="radio" name="guests_size" value="large"><span data-i18n="opt_size_large">A big crowd</span></label>
               </div>
             </div>
 
@@ -394,14 +481,9 @@
             </div>
           </div>
 
-          <div class="consent-row">
-            <input type="checkbox" id="zw-consent">
-            <label for="zw-consent" data-i18n="consent_text">I consent to the processing of my personal data provided in this form, for the purpose of preparing the design project. Data is not shared with third parties.</label>
-          </div>
-
           <div class="submit-row">
             <span class="status-msg" id="zw-status"></span>
-            <button type="submit" class="submit-btn" id="zw-submit" data-i18n="submit_btn" disabled>Submit brief</button>
+            <button type="submit" class="submit-btn" id="zw-submit" data-i18n="submit_btn">Submit brief</button>
           </div>
         </form>
       </div>
@@ -432,7 +514,9 @@
       q_pets:'Чи є домашні тварини? Які? Що для них потрібно?',
       q_hobbies:'Ваші захоплення, хобі',
       q_guests:'Як часто приймаєте гостей?',
-      opt_guests_rare:'Рідко', opt_guests_small:'Вузьким колом', opt_guests_large:'Великими компаніями',
+      opt_guests_rare:'Рідко', opt_guests_often:'Достатньо часто', opt_guests_frequent:'Часто',
+      q_guests_size:'І зазвичай скільки людей?',
+      opt_size_couple:'Одна-дві особи', opt_size_small:'Невелика компанія', opt_size_large:'Велика компанія',
       q_wfh:'Хтось працює з дому на постійній основі?',
       opt_no:'Ні', opt_yes:'Так',
       q_wfh_detail:"Кабінет — місце усамітнення чи повноцінна робоча зона?",
@@ -450,12 +534,10 @@
       h_dislikes:'матеріали, кольори, стилі',
       q_feeling:'Яке відчуття має давати дім, коли заходиш?',
       h_feeling:'спокій, енергія, статус, затишок — своїми словами',
-      consent_text:"Я даю згоду на обробку моїх персональних даних (ім'я, контактні дані, інформація про сім'ю та побут), наданих у цій формі, з метою підготовки дизайн-проєкту. Дані не передаються третім особам.",
       submit_btn:'Надіслати бриф',
       done_title:'Бриф отримано',
       done_text:"Дякуємо, що заповнили це так детально — так ми точно нічого не пропустимо на етапі проєктування. Ми зв'яжемося з вами найближчим часом.",
       err_name:"Вкажіть ім'я замовника",
-      err_consent:'Потрібна згода на обробку даних',
       sending:'Надсилання…',
       err_send:'Не вдалося надіслати. Спробуйте ще раз.'
     },
@@ -471,7 +553,9 @@
       q_pets:'Есть ли домашние животные? Какие? Что для них требуется?',
       q_hobbies:'Ваши увлечения, хобби',
       q_guests:'Как часто принимаете гостей?',
-      opt_guests_rare:'Редко', opt_guests_small:'Узким кругом', opt_guests_large:'Большими компаниями',
+      opt_guests_rare:'Редко', opt_guests_often:'Достаточно часто', opt_guests_frequent:'Часто',
+      q_guests_size:'И обычно сколько человек?',
+      opt_size_couple:'Один-два человека', opt_size_small:'Небольшая компания', opt_size_large:'Большая компания',
       q_wfh:'Кто-то работает из дома на постоянной основе?',
       opt_no:'Нет', opt_yes:'Да',
       q_wfh_detail:'Кабинет — место уединения или полноценная рабочая зона?',
@@ -489,53 +573,51 @@
       h_dislikes:'материалы, цвета, стили',
       q_feeling:'Какое ощущение должен давать дом, когда заходишь?',
       h_feeling:'спокойствие, энергия, статус, уют — своими словами',
-      consent_text:'Я даю согласие на обработку моих персональных данных (имя, контактные данные, информация о семье и быте), предоставленных в этой форме, с целью подготовки дизайн-проекта. Данные не передаются третьим лицам.',
       submit_btn:'Отправить бриф',
       done_title:'Бриф получен',
       done_text:'Спасибо, что не поленились заполнить это подробно — так мы точно ничего не упустим на этапе проектирования. Мы свяжемся с вами в ближайшее время.',
       err_name:'Укажите имя заказчика',
-      err_consent:'Нужно согласие на обработку данных',
       sending:'Отправка…',
       err_send:'Не удалось отправить. Попробуйте ещё раз.'
     },
     en:{
       meta1:'Design Brief', meta2:'Sheet 01 / 01',
       tb_client:'Client', tb_client_ph:'Full name',
-      tb_object:'Property', tb_object_ph:'Address / project name',
+      tb_object:'Property', tb_object_ph:'Address or project name',
       tb_contact:'Contact', tb_contact_ph:'Phone or email',
       tb_date:'Date',
-      s1_title:'About the family', s2_title:'Appliances & preferences',
-      q_family_count:'How many people are in the family?',
-      q_children:"Children's age and gender, if any",
-      q_pets:'Do you have pets? Which ones? What do they need?',
-      q_hobbies:'Your hobbies and interests',
-      q_guests:'How often do you host guests?',
-      opt_guests_rare:'Rarely', opt_guests_small:'Small close circle', opt_guests_large:'Large groups',
-      q_wfh:'Does anyone work from home permanently?',
+      s1_title:'Family & lifestyle', s2_title:'Appliances & preferences',
+      q_family_count:'How many people are in the household?',
+      q_children:"Kids' ages and genders, if any",
+      q_pets:'Any pets? What kind — and what do they need?',
+      q_hobbies:'What are your hobbies and interests?',
+      q_guests:'How often do you have people over?',
+      opt_guests_rare:'Rarely', opt_guests_often:'Fairly often', opt_guests_frequent:'All the time',
+      q_guests_size:'And usually how many people?',
+      opt_size_couple:'Just one or two', opt_size_small:'A small group', opt_size_large:'A big crowd',
+      q_wfh:'Does anyone work from home full-time?',
       opt_no:'No', opt_yes:'Yes',
-      q_wfh_detail:'Is the home office a quiet retreat or a full working space?',
-      q_staff:'Do you have household staff (housekeeper, nanny)?',
-      h_staff:'note whether they need separate areas or a bathroom',
-      q_appliances:'Appliances — already bought (which models) or shall we choose together?',
-      q_smart_home:'Smart home — needed, and to what extent?',
-      q_requirements:'Non-negotiable design requirements',
-      q_brands:'Favorite brands, if any',
-      q_already_bought:'Has anything already been bought for the home?',
-      h_already_bought:'and whether it should be built into the new interior',
-      q_references:'Any references (Pinterest, photos) you like?',
-      q_references_ph:'Links or description',
-      q_dislikes:'Anything you strongly dislike?',
+      q_wfh_detail:'Is the home office more of a quiet retreat, or a real workspace?',
+      q_staff:'Any household staff — a housekeeper, a nanny?',
+      h_staff:"let us know if they'll need their own space or bathroom",
+      q_appliances:'Appliances — already bought (which models), or shall we pick them together?',
+      q_smart_home:'Want a smart home setup? How much of one?',
+      q_requirements:'Any must-haves for the design?',
+      q_brands:'Any favorite brands?',
+      q_already_bought:'Already bought anything for the home?',
+      h_already_bought:'and should it carry over into the new interior?',
+      q_references:'Any references you love — Pinterest, photos?',
+      q_references_ph:'Links or a quick description',
+      q_dislikes:"Anything you really don't want?",
       h_dislikes:'materials, colors, styles',
-      q_feeling:'What feeling should the home give when you walk in?',
-      h_feeling:'calm, energy, status, coziness — in your own words',
-      consent_text:'I consent to the processing of my personal data (name, contact details, information about family and household) provided in this form, for the purpose of preparing the design project. Data is not shared with third parties.',
+      q_feeling:'What should it feel like walking through the door?',
+      h_feeling:'calm, energetic, polished, cozy — in your own words',
       submit_btn:'Submit brief',
       done_title:'Brief received',
-      done_text:"Thank you for filling this out in such detail — this way we won't miss anything at the design stage. We'll be in touch soon.",
+      done_text:"Thanks for taking the time to fill this out in detail — it means we won't miss a thing once we start designing. We'll be in touch soon.",
       err_name:"Please enter the client's name",
-      err_consent:'Consent to data processing is required',
       sending:'Sending…',
-      err_send:"Couldn't submit. Please try again."
+      err_send:"Couldn't send that — please try again."
     }
   };
 
@@ -560,7 +642,24 @@
   document.querySelectorAll('.lang-btn').forEach(function(btn){
     btn.addEventListener('click', function(){ applyLang(btn.getAttribute('data-lang')); });
   });
-  applyLang('ua');
+  var langModal = document.getElementById('zw-lang-modal');
+  var langOkBtn = document.getElementById('zw-lang-ok');
+  var selectedLang = null;
+
+  document.querySelectorAll('.lm-opt').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      selectedLang = btn.getAttribute('data-lang');
+      document.querySelectorAll('.lm-opt').forEach(function(b){ b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      langOkBtn.disabled = false;
+    });
+  });
+
+  langOkBtn.addEventListener('click', function(){
+    if(!selectedLang) return;
+    applyLang(selectedLang);
+    langModal.style.display = 'none';
+  });
 
   var dateEl = document.getElementById('tb-date');
   dateEl.value = new Date().toLocaleDateString('en-CA');
@@ -571,9 +670,7 @@
   wfhYes.addEventListener('change', function(){ wfhDetail.classList.add('show'); });
   wfhNo.addEventListener('change', function(){ wfhDetail.classList.remove('show'); });
 
-  var consentBox = document.getElementById('zw-consent');
   var submitBtn = document.getElementById('zw-submit');
-  consentBox.addEventListener('change', function(){ submitBtn.disabled = !consentBox.checked; });
 
   var form = document.getElementById('zw-form');
   var statusEl = document.getElementById('zw-status');
@@ -589,11 +686,6 @@
       document.getElementById('tb-name').focus();
       return;
     }
-    if(!consentBox.checked){
-      statusEl.textContent = dict.err_consent;
-      statusEl.classList.add('err');
-      return;
-    }
     statusEl.classList.remove('err');
 
     var payload = {
@@ -602,9 +694,9 @@
       client_name: name,
       object: document.getElementById('tb-object').value.trim(),
       contact: document.getElementById('tb-contact').value.trim(),
-      guests: (document.querySelector('input[name=guests]:checked') || {}).value || '',
-      wfh: (document.querySelector('input[name=wfh]:checked') || {}).value || '',
-      consent: true
+      guests_frequency: (document.querySelector('input[name=guests_frequency]:checked') || {}).value || '',
+      guests_size: (document.querySelector('input[name=guests_size]:checked') || {}).value || '',
+      wfh: (document.querySelector('input[name=wfh]:checked') || {}).value || ''
     };
 
     document.querySelectorAll('[data-q]').forEach(function(el){
@@ -630,7 +722,7 @@
     }catch(err){
       statusEl.textContent = dict.err_send;
       statusEl.classList.add('err');
-      submitBtn.disabled = !consentBox.checked;
+      submitBtn.disabled = false;
       console.error('submit error', err);
     }
   });
